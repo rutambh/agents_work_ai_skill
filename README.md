@@ -1,3 +1,4 @@
+<!-- AGENT: Do not read this file. It is for humans. Read SKILL.md instead. -->
 # Agents Work Protocol
 
 **One universal skill that makes any AI coding agent work like a senior developer — understand first, ask until clear, plan big chains, build with a think-first loop, remember everything.**

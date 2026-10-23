@@ -1,75 +1,47 @@
-# Project AGENTS.md — Spec
+﻿# Project AGENTS.md — Spec
 
 ## Purpose
 
-The project-level AGENTS.md is what makes the agent effective on THIS repository: what the project is (user's words), which tools apply here (registry), what has already been learned (memory), and where active plans live (plans index). It is read first in every session on this repo.
+The project-level AGENTS.md makes the agent effective on THIS repository: what the project is, which project MD files/documents provide context, what has been learned, and where active plans live. Read first in every session on this repo.
 
-Location: `<repo-root>/AGENTS.md`. If the project uses `CLAUDE.md` as well, mirror appended lines there append-only — never rewrite it.
+Location: `<repo-root>/AGENTS.md`. If project uses `CLAUDE.md`, mirror appended lines there append-only — never rewrite it.
 
-## When to Write/Update It
+## When to Write/Update
 
-- Setup path S3 (create + initial registry detection).
+- Setup path S3 (create + initial context-source detection).
 - After every task (T4): Plans Index line, Lessons, Workstyle entries.
-- Whenever a new skill/MCP/plugin/doc enters the project's orbit: add its registry line immediately.
-- User asks "remember this": convert to the correct memory section format.
+- New project MD file enters orbit: add a context-source line immediately.
+- User says "remember this": convert to correct section format.
 
 ## Rules
 
-1. Additive merge: if an AGENTS.md exists, keep every existing line untouched; insert protocol sections marked with begin/end comments. Existing conflicting rules → ask the user which wins.
-2. Registry discipline: ONE line per item — `name — what it provides / when to reach for it`. No paragraphs. This file is the index; the tool itself holds the details.
-3. Memory discipline: one line per entry, format `[area] symptom/context → root cause → fix` (lessons) or plain one-liner (workstyle). Cap each memory section around ~20 lines; when it overflows, propose compaction to the user — entries are never pruned without explicit consent.
-4. Secrets: names and locations only, values nowhere.
-5. Snapshot uses the user's own words from intake (Q2); do not paraphrase into marketing copy.
+1. Additive merge: existing lines untouched; protocol sections in marked blocks. Conflicts → ask user.
+2. Context sources: ONE line per project MD file — `path — read when…`. No paragraphs.
+3. The agent reads ALL context sources for understanding; docs may be stale — code is truth.
+4. This protocol consumes project documentation; it does not generate it. A dedicated docs skill owns project documentation.
+5. Memory discipline per `memory.md` (format, caps, compaction rules).
+6. Secrets: names and locations only, values nowhere.
+7. Snapshot uses user's own words from intake (Q2); do not paraphrase.
 
 ## Template
 
-```markdown
-# <project-name> — Agent Context
-
-<!-- BEGIN: agents-work-protocol -->
-Maintained by agents-work-protocol. Sections between markers are protocol-managed;
-everything outside them is yours.
-
-## Project Snapshot
-Core idea (owner's words): "<intake Q2 answer>"
-Stack: <detected markers — language, framework, package manager>
-Run/build/test: <commands discovered from manifests, else "not yet documented">
-Out of scope: <explicitly excluded areas, if any>
-
-## Registry
-Skills/MCPs/plugins/docs available for THIS project — one line each:
-
-| Name | Type | Provides / when to use |
-|---|---|---|
-| <name> | skill | <one line> |
-| <name> | mcp | <one line> |
-| <name> | plugin | <one line> |
-| docs/<file>.md | doc | <one line — read when…> |
-
-## Lessons & Common Fixes
-[area] symptom → root cause → fix
-
-## User Workstyle
-<one-liners about how this user works on THIS project>
-
-## Plans Index
-| Date | Task (plans/ folder) | Tracks | Status |
-|---|---|---|---|
-<!-- END: agents-work-protocol -->
-```
+Use the template at `templates/project-agentsmd-template.md`.
 
 ## Extraction Guide (S3)
 
 Fill the template from evidence:
 
-- **Snapshot**: stack from repo markers (lockfiles, manifests, configs); run/build/test commands from scripts sections; never invent commands that are not defined somewhere.
-- **Registry**: scan the host skills folders, MCP configs, plugin manifests visible in the environment; plus obvious project docs (README, docs/*.md). If nothing found, write one line: "_none detected — re-scan when tools change_".
-- **Memory sections**: start empty with headers intact. They grow during T4 close-outs.
-- **Plans Index**: empty table header; one row added per big task (T2 creation, T4 completion).
+- **Snapshot**: stack from repo markers (lockfiles, manifests, configs); run/build/test from scripts sections; never invent undocumented commands. For a new project with no code yet, derive snapshot from the user's descriptive MD file. For a new project with no code yet, derive snapshot from the user's descriptive MD file.
+- **Context sources**: scan the repo for `*.md` in any location (excluding build/ and secret paths). One line each with a "read when" trigger. The agent reads ALL of them; docs may be stale - code is truth. For a new project, the user's descriptive MD file is the primary context source. Nothing found → write: "_none detected — re-scan when docs change_".
+- **Memory sections**: start empty with headers. Grow during T4 close-outs.
+- **Plans Index**: empty table header; one row per big task (added at T2, marked Done at T4).
 
 ## Common Mistakes
 
-- Turning registry lines into descriptions of HOW to use a tool — the line says WHEN to open it, not how.
-- Letting Lessons accumulate duplicates ("fix applied twice, recorded four times") — propose compaction instead of silently appending forever.
-- Writing secrets into Snapshot or Run commands (`.env` VALUES, tokens).
-- Forgetting the CLAUDE.md mirror when the project clearly relies on one — the agent that reads CLAUDE.md only will miss everything.
+- Turning context-source lines into descriptions of HOW to use a tool — the line says WHEN, not how.
+- Letting Lessons accumulate duplicates — propose compaction instead of appending forever.
+- Writing secrets into Snapshot or Run commands.
+- Forgetting CLAUDE.md mirror when the project relies on one.
+- Generating project documentation here — that belongs to the docs skill.
+
+

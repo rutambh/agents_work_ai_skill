@@ -1,0 +1,44 @@
+﻿# Index — Agents Work Protocol (long summary)
+
+Read this first. It summarizes every MD in this skill so you load only what the task needs.
+
+## SKILL.md
+Entry point. Hard rules (context before code, triage, no big build without plan, chains not files, additive-only, no secrets, stop looping, fix the bug not the neighborhood, no tooling assumptions, approval before implementation, brutal honesty, free-only, no hallucination), reference map, token discipline. Read when starting any task or setting up AGENTS.md.
+
+## reference/workflow.md
+Setup path S0–S4 and per-task path T0–T4, plus New Project Path. Triage rules, clarity gate, planning, build loop, close-out. Read when running setup or any task.
+
+## reference/global-agentsmd.md
+Spec for the global AGENTS.md: host paths, merge rules, lean target (<80 lines), template usage. Read when generating/updating the global file.
+
+## reference/project-agentsmd.md
+Spec for project AGENTS.md: snapshot, context sources (all project MD files), memory, plans index, extraction guide, common mistakes. Read when generating/updating project file.
+
+## reference/planning.md
+Plans folder spec: structure, PLAN.md/TRACK-N anatomy, status vocabulary, update discipline, resumption procedure. Read when creating/resuming a plan.
+
+## reference/build-loop.md
+Chain building, think-first loop, token guardrail (3 rounds), focus protocol (bug/feature), verification rules. Read during build phase.
+
+## reference/memory.md
+Lessons/common fixes and user workstyle: what/where/format/timing/caps/compaction. Read at close-out.
+
+## reference/hygiene.md
+Additive-only merging, conflicts, secrets, interruption safety, scope, collisions, human-only files. Read for safety questions.
+
+## reference/project-structure.md
+Canonical professional folder layout for chain development. Read when scaffolding/reorganizing.
+
+## reference/ui-standards.md
+Responsive/overflow-safe rules and age-friendly (5/80) UI rules. Read for any UI work.
+
+## templates/global-agentsmd-template.md
+Template for the global AGENTS.md (lean, tool-neutral, includes honesty/feasibility).
+
+## templates/project-agentsmd-template.md
+Template for project AGENTS.md (snapshot, context sources, memory, plans index).
+
+## How to use this index
+1. Read INDEX.md first.
+2. Open only the reference/template files the task needs.
+3. Do not read README.md or Skills_Audit.md (human-only).

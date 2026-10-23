@@ -1,3 +1,4 @@
+<!-- AGENT: This file is for human review only. Not operational. Read SKILL.md instead. -->
 # Skills Audit — agents_work_protocol_skill
 
 Build audit written for cross-AI review and extension. Companion to the original protocol's audit style: loading model, file inventory with rationale, design decisions, security review, known limitations, test recommendations.

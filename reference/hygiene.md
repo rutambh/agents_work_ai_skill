@@ -1,46 +1,45 @@
-# Hygiene — safety rules
+﻿# Hygiene — safety rules
 
-This protocol modifies two of the most-read files in a developer's setup (global agents/rules file + repo AGENTS.md) and creates durable state (plans/). These rules keep that trustworthy.
+This protocol modifies two of the most-read files in a developer's setup and creates durable state (plans/). These rules keep that trustworthy.
 
 ## 1. Additive Only
 
-- Never overwrite, delete, reorder, or reword existing content in ANY user file — including old AGENTS.md files, READMEs, notes, configs.
-- Generated content always lives inside clearly marked blocks:
-  `<!-- BEGIN: agents-work-protocol -->` … `<!-- END: agents-work-protocol -->`.
-- Existing file without markers? Insert blocks; touch nothing else. File exists WITH our markers? Update inside them only.
-- "Cleanup", "consolidation", or removal of user content requires explicit request from the user, quoted back before acting.
+- Never overwrite, delete, reorder, or reword existing content in ANY user file.
+- Generated content lives inside marked blocks: `<!-- BEGIN: agents-work-protocol v1.1.0 -->` … `<!-- END: agents-work-protocol -->`.
+- Existing file without markers? Insert blocks; touch nothing else. With markers? Update inside only.
+- Removal of user content requires explicit request, quoted back before acting.
 
 ## 2. Conflicts
 
-If existing rules contradict protocol defaults (e.g., their global file already mandates a different workflow):
+If existing rules contradict protocol defaults:
 
 1. List each conflict concretely at S0/S2.
-2. Ask which wins per conflict — user rules outrank protocol defaults by definition.
-3. Record the outcome in the generated block's header line ("modified per user: …") so future runs re-propose nothing.
+2. Ask which wins — user rules outrank protocol defaults.
+3. Record outcome in the generated block header ("modified per user: …").
 
 ## 3. Secrets
 
-- Never write secret VALUES anywhere: keys, tokens, passwords, connection strings, keystores.
+- Never write secret VALUES anywhere: keys, tokens, passwords, connection strings.
 - Names and locations are fine ("API key in `.env`, name `STRIPE_KEY`").
-- Plans and memories quote error messages carefully — redact anything token-shaped before writing it into a file.
+- Redact anything token-shaped before writing to plans or memories.
 
 ## 4. Resumption & Interruption Safety
 
-The system assumes sessions die unexpectedly:
-
-- Statuses update the moment reality changes (task done, blocker hit), not end-of-session.
-- Notes & Blockers capture think-first findings as they happen.
-- Any AI resuming follows the cold-start procedure in `planning.md` § Resumption — reading files, never guessing state.
-- A session ending mid-phase is a NORMAL event this design absorbs, not an exception to recover from.
+Statuses update the moment reality changes, not end-of-session. See `planning.md` § Resumption Procedure for cold-start recovery. A session ending mid-phase is normal — this design absorbs it.
 
 ## 5. Scope Discipline
 
-- The protocol edits: the two governing files (marked blocks), plans/ folders, CLAUDE.md mirrors of appended lines.
-- It does NOT edit source code except as the user's task requires, never touches `.gitignore`, CI configs, or dependency locks as part of its own operation.
-- Tool/skill/MCP usage during tasks follows each tool's own safety model; the registry recommends, the user decides anything risky.
+- Protocol edits: the two governing files (marked blocks), plans/ folders, CLAUDE.md mirrors.
+- Does NOT edit source code except as user's task requires; never touches `.gitignore`, CI, or dependency locks for its own operation.
+- This protocol assumes no specific tools, skills, plugins, or MCPs.
 
 ## 6. Collisions
 
 - Plan folder name exists → suffix `-2`, `-3`.
-- Target host has no writable config path detected → report exactly what was skipped and why; never scatter fallback copies.
-- Another agent/protocol maintains competing sections in the same AGENTS.md → keep blocks strictly separate, ask the user about precedence rather than merging silently.
+- No writable config path detected → report what was skipped and why; never scatter fallback copies.
+- Another protocol's sections in same file → keep blocks separate, ask user about precedence.
+
+## 7. Human-Only Files
+
+- Do not read or reference `README.md`, `Skills_Audit.md`, or other human-only files during task work.
+- Do not scan build output or dependency directories.

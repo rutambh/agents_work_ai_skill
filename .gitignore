@@ -6,3 +6,7 @@ masterprompt.md
 Thumbs.db
 .DS_Store
 *.swp
+
+# Project enrollment data (local machine paths — not portable)
+projects/registry.json
+projects/*/

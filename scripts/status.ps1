@@ -16,6 +16,7 @@ $ErrorActionPreference = "Stop"
 $SkillRoot = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 $RegistryPath = Join-Path $SkillRoot "projects\registry.json"
 $SkillName = "agents_work_protocol_skill"
+. (Join-Path $PSScriptRoot "lib.ps1")
 
 Write-Host ""
 Write-Host "+=========================================================+" -ForegroundColor Cyan
@@ -84,6 +85,25 @@ foreach ($project in $registry.projects) {
                     Write-Host "  |   Health:   [OK] Copy present (may need sync)" -ForegroundColor Yellow
                     $healthyCount++
                 }
+            }
+
+            $AgentsPath = Get-ProjectAgentsPath -ProjectPath $project.path
+            $binding = Get-BindingStatus -AgentsPath $AgentsPath
+            $bindingColor = switch ($binding) {
+                "ok" { "Green" }
+                "missing" { "Red" }
+                "missing-file" { "Red" }
+                default { "Yellow" }
+            }
+            Write-Host "  |   Binding:  [$binding]" -ForegroundColor $bindingColor
+            if ($binding -ne "ok") { $brokenCount++ }
+
+            $brokenLinks = @(Get-BrokenLinks -ProjectPath $project.path)
+            if ($brokenLinks.Count -eq 0) {
+                Write-Host "  |   Links:    [OK] no broken links" -ForegroundColor Green
+            } else {
+                Write-Host "  |   Links:    [!] $($brokenLinks.Count) broken link(s)" -ForegroundColor Yellow
+                $brokenCount++
             }
         }
     }

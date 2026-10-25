@@ -4,14 +4,14 @@ Single source of truth for operating order. Follow phases as written.
 
 ---
 
-## Setup Path (once per machine, once per project)
+## Setup Path (once per project; optional global file per host)
 
 Trigger: user asks to set up way of working / generate AGENTS.md files, or self-trigger when no governing AGENTS.md exists. Self-fired setup never blocks the user's actual task: ask whether to run full intake or generate with defaults — resume the interrupted task once S2/S3 complete.
 
 ### S0 — Preflight & Consent
 
-1. Confirm intent: global file (how I work everywhere) + project file (how I work here). Do not write anything before consent.
-2. Detect hosts: OpenCode, Claude Code, Codex CLI, Gemini CLI, Copilot CLI, Cursor/Windsurf. Location table in `global-agentsmd.md`.
+1. Confirm intent: project file + managed binding. A global host-level file is **optional**; skip it by default when multiple hosts are used (OpenCode, Antigravity, Claude Code, Gemini CLI, etc.), because per-host paths drift. Do not write anything before consent.
+2. Only if a global file is requested: detect the target host and use the location table in `global-agentsmd.md`.
 3. Inventory existing files. Existing content is never overwritten — merged only (see `hygiene.md`). Conflicting rules → list each, ask which wins.
 4. No code in project yet? Still valid — say so in report.
 
@@ -25,23 +25,35 @@ Ask once, wait for answers:
 
 Never guess past these questions.
 
-### S2 — Generate Global AGENTS.md
+### S2 — Optional Global AGENTS.md (single-host only)
 
-Follow `global-agentsmd.md`: pick the right per-host path, merge additively if file exists (marked block), or create minimal. Template at `templates/global-agentsmd-template.md`.
+Skip this phase by default. Multi-host setups (for example OpenCode + Antigravity) must not create a host-level file: each host reads a different path, so the file is not portable. The project binding in S3 is the primary mechanism.
 
-### S3 — Generate Project AGENTS.md
+If the user explicitly wants a host-level file and uses one host, follow `global-agentsmd.md`: pick the correct per-host path, merge additively if the file exists (marked block), or create a minimal one. Template at `templates/global-agentsmd-template.md`.
+
+### S3 — Generate Project AGENTS.md + Inject Brain Binding
 
 Follow `project-agentsmd.md` fully (includes context-source detection). Template at `templates/project-agentsmd-template.md`.
 
-Context sources: scan the repo for `*.md` (any location, excluding build/secret paths) and list each as a one-line "read when" entry. Do not generate project documentation — a separate docs skill owns that.
+1. Inject exactly one managed binding block:
+   `<!-- BEGIN: agents-work-protocol:brain v2 -->` … `<!-- END: agents-work-protocol:brain v2 -->`.
+   The block points to `.agents/skills/agents_work_protocol_skill/AGENTS.md` (relative path through the enrollment junction). `enroll.ps1` does this automatically.
+2. Project-owned content goes OUTSIDE the binding block: snapshot, context sources, conventions, lessons, workstyle, plans index. Never wrap it in the managed markers.
+3. Existing `<!-- BEGIN: project-memory -->` blocks are project-owned: leave them intact and never edit inside them during enrollment or sync.
+4. If an unrefined `<!-- BEGIN: agents-work-protocol -->` block exists, treat its content as project-owned too. Migrate the markers to `project-memory` only with explicit user consent; never delete the content.
+5. Context sources: scan the repo for `*.md` (any location, excluding build/secret paths) and list each as a one-line "read when" entry. Do not generate project documentation — a separate docs skill owns that.
+6. Path audit: flag `file:///C:/...`, `C:\Users\...`, and other machine-specific absolute paths. Replace broken links with repo-relative paths after user consent.
 
 ### S4 — Verify & Report
 
 Checklist:
 
-- [ ] Global file at correct host path(es); no pre-existing content removed.
-- [ ] Project `AGENTS.md` at repo root; context-source lines one line each.
-- [ ] Generated blocks visibly marked as protocol-managed.
+- [ ] Global file requested? If yes: correct host path, no pre-existing content removed. If no: intentionally skipped; project binding present.
+- [ ] Project `AGENTS.md` at repo root; exactly one `:brain v2` binding block.
+- [ ] Binding path resolves through `.agents/skills/agents_work_protocol_skill/AGENTS.md`.
+- [ ] Project-owned content is outside the managed block and byte-identical to before injection.
+- [ ] Context-source lines one line each; no broken links or `file:///C:/...` paths.
+- [ ] Managed binding block visibly marked; `project-memory` blocks treated as project-owned.
 - [ ] No secret values written anywhere.
 - [ ] Report: what was created where, how to trigger per-task flow, how to customize later.
 

@@ -7,7 +7,7 @@ Every implementation teaches something. Without capture, the next session pays f
 ## What Gets Remembered (T4 close-out)
 
 1. **Lessons & Common Fixes** → project `AGENTS.md`. Recurring errors + root cause/fix, environment quirks, framework traps.
-2. **User Workstyle** → both files. Project-level: how user works on this repo. Global-level: cross-project patterns (batched questions, wants options before decisions, prefers direct fixes).
+2. **User Workstyle** → project `AGENTS.md`. Project-level: how user works on this repo. Cross-project patterns (batched questions, wants options before decisions, prefers direct fixes) go to the optional global file when one is configured; with no global file (multi-host setup), record them in the project's User Workstyle and keep them consistent across projects.
 
 If it would not change a future decision, it does not get recorded.
 
@@ -31,7 +31,7 @@ Lessons format: `[area] symptom/context → root cause → fix`. Missing a part?
 |---|---|---|
 | Repo-specific fix/quirk | project `AGENTS.md` | Lessons & Common Fixes |
 | How user works on this repo | project `AGENTS.md` | User Workstyle |
-| Cross-project workstyle | global file | Workstyle Notes |
+| Cross-project workstyle | optional global file (if configured), else project `AGENTS.md` | Workstyle Notes / User Workstyle |
 | Decision rationale for a plan | that plan's PLAN.md | Decisions Log |
 
 When in doubt: does it apply outside this repo? No → project.

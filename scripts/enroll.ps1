@@ -45,6 +45,7 @@ $ErrorActionPreference = "Stop"
 $SkillRoot = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 $RegistryPath = Join-Path $SkillRoot "projects\registry.json"
 $SkillName = "agents_work_protocol_skill"
+. (Join-Path $PSScriptRoot "lib.ps1")
 
 # Resolve the project path
 $ProjectPath = (Resolve-Path $ProjectPath -ErrorAction Stop).Path
@@ -152,6 +153,43 @@ if (Test-Path (Join-Path $ProjectPath ".git")) {
     }
 }
 
+# -- Inject / refresh the central brain binding ---------------------------
+
+$AgentsPath = Get-ProjectAgentsPath -ProjectPath $ProjectPath
+$bindingResult = Set-BindingBlock -AgentsPath $AgentsPath -CreateIfMissing -ProjectId $ProjectId
+
+switch ($bindingResult) {
+    "created" {
+        Write-Host "  [OK] Created AGENTS.md with brain binding v2" -ForegroundColor Green
+    }
+    "injected" {
+        Write-Host "  [OK] Injected brain binding v2 into AGENTS.md" -ForegroundColor Green
+    }
+    "updated" {
+        Write-Host "  [OK] Refreshed brain binding v2 in AGENTS.md" -ForegroundColor Green
+    }
+    "unchanged" {
+        Write-Host "  [i] Brain binding v2 already current" -ForegroundColor Gray
+    }
+    "duplicate" {
+        Write-Host "  [!] Multiple brain binding blocks found - resolve manually" -ForegroundColor Yellow
+    }
+    "missing-file" {
+        Write-Host "  [!] AGENTS.md missing - binding not injected" -ForegroundColor Yellow
+    }
+}
+
+$brokenLinks = @(Get-BrokenLinks -ProjectPath $ProjectPath)
+if ($brokenLinks.Count -eq 0) {
+    Write-Host "  [OK] No broken links detected in AGENTS.md" -ForegroundColor Green
+} else {
+    Write-Host "  [!] $($brokenLinks.Count) broken link(s) detected in AGENTS.md:" -ForegroundColor Yellow
+    foreach ($broken in $brokenLinks) {
+        Write-Host "      $($broken.Target) -> $($broken.Resolved)" -ForegroundColor DarkYellow
+        Write-Host "      Fix the link or remove the stale reference." -ForegroundColor Gray
+    }
+}
+
 # -- Update Registry -------------------------------------------------------
 
 $registry = Get-Content $RegistryPath -Raw | ConvertFrom-Json
@@ -165,12 +203,18 @@ for ($i = 0; $i -lt $registry.projects.Count; $i++) {
     }
 }
 
+$enrolledAt = if ($existingIndex -ge 0) {
+    $registry.projects[$existingIndex].enrolled_at
+} else {
+    (Get-Date -Format "yyyy-MM-dd")
+}
+
 $entry = [PSCustomObject]@{
     id          = $ProjectId
     path        = $ProjectPath
     agents      = ($Agents -split ",") | ForEach-Object { $_.Trim() }
     method      = if ($UseCopy) { "copy" } else { "symlink" }
-    enrolled_at = (Get-Date -Format "yyyy-MM-dd")
+    enrolled_at = $enrolledAt
     active      = $true
 }
 
@@ -194,10 +238,12 @@ if (-not (Test-Path $ProjectConfigPath)) {
     New-Item -ItemType Directory -Path $ProjectConfigDir -Force | Out-Null
     
     $projectConfig = [PSCustomObject]@{
-        project_id   = $ProjectId
-        project_path = $ProjectPath
-        notes        = "Add project-specific skill overrides here"
-        custom_rules = @()
+        project_id    = $ProjectId
+        project_path  = $ProjectPath
+        notes         = "Add project-specific skill overrides here"
+        custom_rules  = @()
+        brain_version = "v2"
+        last_sync     = (Get-Date -Format "yyyy-MM-dd")
     }
     
     $projectConfig | ConvertTo-Json -Depth 5 | Set-Content $ProjectConfigPath -Encoding UTF8
@@ -214,4 +260,5 @@ Write-Host "  +============================================+" -ForegroundColor G
 Write-Host ""
 Write-Host "  Any AI agent opening $ProjectPath" -ForegroundColor White
 Write-Host "  will auto-discover the skill via .agents/skills/" -ForegroundColor White
+Write-Host "  and read the brain binding at the top of AGENTS.md." -ForegroundColor White
 Write-Host ""

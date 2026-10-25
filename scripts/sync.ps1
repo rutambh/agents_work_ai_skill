@@ -31,6 +31,7 @@ $SkillRoot = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path
 $RegistryPath = Join-Path $SkillRoot "projects\registry.json"
 $SkillName = "agents_work_protocol_skill"
 $ExcludeDirs = @(".git", "projects", "scripts")
+. (Join-Path $PSScriptRoot "lib.ps1")
 
 Write-Host ""
 Write-Host "+=========================================================+" -ForegroundColor Cyan
@@ -172,6 +173,37 @@ foreach ($project in $targets) {
         }
     }
     
+    # -- Refresh the central brain binding (project content is untouched) --
+    $AgentsPath = Get-ProjectAgentsPath -ProjectPath $project.path
+    $bindingResult = Set-BindingBlock -AgentsPath $AgentsPath -ProjectId $project.id
+
+    switch ($bindingResult) {
+        "injected" {
+            Write-Host "  |   [OK] Injected brain binding v2" -ForegroundColor Green
+        }
+        "updated" {
+            Write-Host "  |   [OK] Refreshed brain binding v2" -ForegroundColor Green
+        }
+        "unchanged" {
+            Write-Host "  |   [i] Brain binding v2 already current" -ForegroundColor Gray
+        }
+        "missing-file" {
+            Write-Host "  |   [!] AGENTS.md missing - run enroll.ps1 for this project" -ForegroundColor Yellow
+            $failCount++
+        }
+        "duplicate" {
+            Write-Host "  |   [!] Multiple brain binding blocks found - resolve manually" -ForegroundColor Yellow
+            $failCount++
+        }
+    }
+
+    $brokenLinks = @(Get-BrokenLinks -ProjectPath $project.path)
+    if ($brokenLinks.Count -eq 0) {
+        Write-Host "  |   [OK] No broken links" -ForegroundColor Green
+    } else {
+        Write-Host "  |   [!] $($brokenLinks.Count) broken link(s) - run audit.ps1" -ForegroundColor Yellow
+    }
+
     Write-Host "  +-- DONE" -ForegroundColor Cyan
     Write-Host ""
 }

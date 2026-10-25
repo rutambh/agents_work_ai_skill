@@ -3,7 +3,7 @@
 
 **One universal skill that makes any AI coding agent work like a senior developer — understand first, ask until clear, plan big chains, build with a think-first loop, remember everything.**
 
-An open-source [agent skill](https://agentskills.io): install it into your AI agent's skills folder, run setup once, and it generates the two files that govern behavior — a **global `AGENTS.md`** (how the agent works everywhere) and a **project-level `AGENTS.md`** (what the agent knows about this repo) — then enforces that way of working on every future task.
+An open-source [agent skill](https://agentskills.io): install it into your AI agent's skills folder, run setup once, and it establishes a **central brain** plus a **project-level `AGENTS.md`** (what the agent knows about this repo) anchored by a small managed binding — then enforces that way of working on every future task. A global host-level file is **optional** and is intentionally skipped in multi-host setups.
 
 ---
 
@@ -15,7 +15,7 @@ AI agents start building immediately. They guess business rules instead of askin
 
 This protocol replaces vibes with discipline:
 
-1. **Two governing files** — global way-of-working + per-project context (registry of skills/MCPs/plugins, lessons learned, your workstyle, index of active plans). Every session starts knowing how to work and what has been learned.
+1. **One portable project file** — per-project context (registry of skills/MCPs/plugins, lessons learned, your workstyle, index of active plans) plus a managed pointer to the central brain. A global way-of-working file is optional; multi-host setups skip it so no host drifts. Every session starts knowing how to work and what has been learned.
 2. **A per-task flow** — triage (quick fix vs planned build) → clarity gate (questions until truly clear) → plans folder (`plans/<task>/` with tracks → phases → tasks, task-level status) → chain building across ALL impacted files → close-out that records statuses and memories.
 3. **Anti-token-burn guardrails** — think-first loop before changes; three unproductive rethink rounds = stop and consult the user.
 
@@ -25,9 +25,10 @@ This protocol replaces vibes with discipline:
 
 ```
 SETUP PATH (once)
-S0 Preflight ──► S1 Intake ──► S2 Global AGENTS.md ──► S3 Project AGENTS.md ──► S4 Verify+Report
- (consent,        (defaults      (per-host location)    (repo root: snapshot,
-  detect hosts)    or custom)                            registry, memory)
+S0 Preflight ──► S1 Intake ──► S2 Global (optional) ──► S3 Project AGENTS.md ──► S4 Verify+Report
+ (consent,        (defaults      (single host only)       (repo root: snapshot,
+  detect hosts)    or custom)                             registry, memory,
+                                                          brain binding)
 
 PER-TASK PATH (every session, forever)
 T0 Triage ──► T1 Clarity Gate ──► T2 Plan ──► T3 Build Loop ──► T4 Close-out
@@ -41,13 +42,13 @@ T0 Triage ──► T1 Clarity Gate ──► T2 Plan ──► T3 Build Loop �
 [](#what-gets-generated)
 
 ```
-~/.config/opencode/AGENTS.md        # GLOBAL file — name+path vary per host:
+<skill-root>/AGENTS.md              # CENTRAL brain contract (one source of truth)
+~/.config/opencode/AGENTS.md        # OPTIONAL global file — single-host only:
 ~/.claude/CLAUDE.md                 #   OpenCode → AGENTS.md
 ~/.codex/AGENTS.md                  #   Claude Code → CLAUDE.md · Gemini → GEMINI.md
-                                    #   (full table in reference/global-agentsmd.md)
+                                    #   multi-host? skip this file entirely
 your-project/
-├── AGENTS.md                       # snapshot · registry · lessons ·
-│                                   # workstyle · plans index (marked block)
+├── AGENTS.md                       # project facts + managed brain binding
 └── plans/
     └── 2026-08-25_user-auth/
         ├── PLAN.md                 # problem · impact map · tracks · decisions
@@ -56,13 +57,15 @@ your-project/
         └── TRACK-3_ui.md
 ```
 
-Existing `AGENTS.md` / `CLAUDE.md` content is **never overwritten** — generated sections live inside marked begin/end blocks, merged additively. Secret values are never documented anywhere — names and locations only.
+Each project `AGENTS.md` contains a small managed binding block pointing to the central brain through `.agents/skills/agents_work_protocol_skill/AGENTS.md`. Project-owned content stays outside the markers. Existing `AGENTS.md` / `CLAUDE.md` content is **never overwritten** — generated sections live inside marked begin/end blocks, merged additively. Secret values are never documented anywhere — names and locations only.
+
+**Why no machine-wide file by default?** A global file lives at a different path per host. If you use OpenCode and Antigravity (or any two agents), writing one host's file leaves the other on stale rules. The project binding is portable: any host that reads the project `AGENTS.md` reaches the same central brain. Create a global file only for a single-host setup.
 
 ## First run: what's automatic vs what's on you
 
 [](#first-run-whats-automatic-vs-whats-on-you)
 
-**Done for you:** host detection, additive generation of both governing files, registry detection pass (one line per available skill/MCP/plugin/doc), resumable plan scaffolding whenever a task is big.
+**Done for you:** additive generation of the project binding (plus an optional global file when explicitly requested), registry detection pass (one line per available skill/MCP/plugin/doc), resumable plan scaffolding whenever a task is big.
 
 **On you:** answering intake (defaults vs customization, core idea of the project), acknowledging plans before builds, unblocking `[!]` items, occasional consent for memory compaction.
 
@@ -87,7 +90,7 @@ git clone https://github.com/rutambh/agents_work_protocol_skill.git
 # then copy/move into your host's skills folder above
 ```
 
-No runtime dependencies. No scripts. Markdown all the way down.
+No runtime dependencies. Markdown is the protocol; optional PowerShell scripts handle enrollment, sync, status, and audit.
 
 ## Usage
 
@@ -99,16 +102,18 @@ Ask naturally:
 - *"Build <feature>"* — the protocol triages, gates, plans, and builds automatically.
 - *"Continue where we left off."* — cold-start resume from `plans/`.
 - *"Remember this."* — converts to a one-line memory in the right section.
-- *"Update my way of working."* — revises the global marked block.
+- *"Update my way of working."* — revises the optional global marked block (single-host) or records the preference in project memory.
 
 ## Documentation
 
 [](#documentation)
 
+- [`AGENTS.md`](/rutambh/agents_work_protocol_skill/blob/main/AGENTS.md) — central brain contract: one source of universal rules for every enrolled project.
 - [`SKILL.md`](/rutambh/agents_work_protocol_skill/blob/main/SKILL.md) — entry point: hard rules, operating flow, reference map.
 - [`reference/workflow.md`](/rutambh/agents_work_protocol_skill/blob/main/reference/workflow.md) — every phase, both paths, decision rules.
 - [`reference/planning.md`](/rutambh/agents_work_protocol_skill/blob/main/reference/planning.md) — plans folder spec + resumption procedure.
 - [`reference/build-loop.md`](/rutambh/agents_work_protocol_skill/blob/main/reference/build-loop.md) — chain building, think-first loop, token guardrail.
+- [`ONBOARDING.md`](/rutambh/agents_work_protocol_skill/blob/main/ONBOARDING.md) — enroll a project and verify binding/junction health.
 - [`Skills_Audit.md`](/rutambh/agents_work_protocol_skill/blob/main/Skills_Audit.md) — full build audit for cross-AI review.
 
 ## Compatibility

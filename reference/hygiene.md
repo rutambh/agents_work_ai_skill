@@ -5,7 +5,7 @@ This protocol modifies two of the most-read files in a developer's setup and cre
 ## 1. Additive Only
 
 - Never overwrite, delete, reorder, or reword existing content in ANY user file.
-- Generated content lives inside marked blocks: `<!-- BEGIN: agents-work-protocol v1.1.0 -->` … `<!-- END: agents-work-protocol -->`.
+- Generated content lives inside marked blocks: `<!-- BEGIN: agents-work-protocol v1.2.0 -->` … `<!-- END: agents-work-protocol -->`.
 - Existing file without markers? Insert blocks; touch nothing else. With markers? Update inside only.
 - Removal of user content requires explicit request, quoted back before acting.
 

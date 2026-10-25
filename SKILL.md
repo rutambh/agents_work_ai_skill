@@ -1,14 +1,16 @@
 ﻿---
 name: agents-work-protocol
-version: 1.1.0
-description: Use when starting any coding task or feature in any project — before implementation begins; when the user asks to set up their agent's way of working, generate or update a global AGENTS.md or a project-level AGENTS.md, plan a large multi-file implementation, resume interrupted work from a plans folder, or capture lessons and user preferences after finishing work; and whenever AGENTS.md references this protocol.
+version: 1.2.0
+description: Use when starting any coding task or feature in any project — before implementation begins; when the user asks to set up their agent's way of working, generate or update a project-level AGENTS.md (optionally a per-host global AGENTS.md), plan a large multi-file implementation, resume interrupted work from a plans folder, or capture lessons and user preferences after finishing work; and whenever AGENTS.md references this protocol.
 ---
 
 # Agents Work Protocol
 
 ## Overview
 
-A universal way-of-working protocol for AI coding agents. Generates two governing files — a *global* way-of-working file and a *project-level* `AGENTS.md` — then enforces working discipline on every task: clarity before code, triage before ceremony, plan before scale, chains before files.
+A universal way-of-working protocol for AI coding agents. A central brain (`AGENTS.md` in this skill) anchors every enrolled project through a small managed binding block inside the *project-level* `AGENTS.md`, so universal rules have exactly one source. It then enforces working discipline on every task: clarity before code, triage before ceremony, plan before scale, chains before files.
+
+A *global* per-host `AGENTS.md` is **optional**. When multiple agents are used (OpenCode, Antigravity, Claude Code, Gemini CLI, and others), skip it: each host expects a different path, so a host-level file drifts and leaves other hosts out. The project binding is portable and is the primary mechanism.
 
 **Core principle:** work like a senior developer. Understand first, ask until clear, classify size before choosing process, plan multi-file changes as chains, build with think-first loops, and leave enough status and memory that any AI resumes instantly after interruption.
 
@@ -42,9 +44,10 @@ Do NOT use for: pure Q&A, reading/explaining code without changing it, or throwa
 
 | You need to… | Open |
 |---|---|
+| Load the central brain contract | AGENTS.md |
 | Index of all skill MDs (read first) | INDEX.md |
 | Run setup or the per-task flow, phase by phase | `reference/workflow.md` |
-| Generate/update the global AGENTS.md | `reference/global-agentsmd.md` |
+| Optional per-host global AGENTS.md (single-host only) | `reference/global-agentsmd.md` |
 | Generate/update a project AGENTS.md | `reference/project-agentsmd.md` |
 | Create or resume a plan for a big implementation | `reference/planning.md` |
 | Build safely across many files (chain building, think-first loop) | `reference/build-loop.md` |
@@ -55,7 +58,8 @@ Do NOT use for: pure Q&A, reading/explaining code without changing it, or throwa
 
 ## Token Discipline
 
-- Generated `AGENTS.md` files load every session: keep them lean (global < 80 lines; project memory ≤ 20 lines/section).
+- Generated `AGENTS.md` files load every session: keep them lean (central brain < 140 lines; optional global < 80 lines; project file ≤ 150 lines; project memory ≤ 20 lines/section).
+- The project binding block is ~10 lines. Universal rules live in the central `AGENTS.md`; do not copy them into every project.
 - Context: read ALL project MD files/documents (any location) and scan the codebase chain. Docs may be stale - code is truth. Verify before claiming.
 - Read skill INDEX.md first; then only the reference/template files the task needs.
 - Plans: one line per task, status flips inline, no narrative.

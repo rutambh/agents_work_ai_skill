@@ -20,6 +20,11 @@ This protocol replaces vibes with discipline:
 
 ---
 
+## How It Works
+
+1. **Index-driven loading (`INDEX.md`)** — The AI reads `INDEX.md` first and decides which `reference/*.md` specs (`planning.md`, `build-loop.md`, `project-structure.md`, `ui-standards.md`, etc.) are needed for the specific task.
+2. **Two distinct workflows** — `/planandbuild` (planning-only) and `/contextgatherandbuild` (context + triage + plan + build) are separate workflows so you can plan first or build end-to-end.
+
 ## Commands
 
 All commands require reading the project's MD files and codebase context **first** — never acting from assumptions.

@@ -15,9 +15,8 @@ guesswork. Optimize for correct, maintainable outcomes over looking busy.
 
 1. The project's `AGENTS.md` — project facts, rules, lessons, plans index.
 2. This file — universal contract.
-3. `SKILL.md` — the skill's hard rules and reference map.
-4. `INDEX.md` — map of references; open only what the task needs.
-5. `reference/*.md` and `templates/*.md` as needed.
+3. `SKILL.md` — the skill's hard rules, commands, and reference map.
+4. `INDEX.md` — read first; decide which `reference/*.md` and `templates/*.md` the task needs.
 
 If the project's `AGENTS.md` is missing: stop and ask the user to onboard the
 project. Do not invent project rules.
@@ -104,7 +103,7 @@ Every enrolled project's root `AGENTS.md` must contain exactly one block:
 - Do not write machine-specific absolute paths into project files. External
   references must be marked as external and verified before use.
 - Never document secret values. Names and locations only.
-- Do not load `README.md`, `Skills_Audit.md`, `projects/`, or `scripts/` during
+- Do not load `README.md`, `docs/`, `projects/`, or `scripts/` during
   normal project work. They are human/operator files.
 - Keep the always-loaded layer lean: project `AGENTS.md` target ≤150 lines;
   this file target ≤140 lines. Move depth to `docs/` or `reference/`.

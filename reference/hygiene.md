@@ -41,5 +41,5 @@ Statuses update the moment reality changes, not end-of-session. See `planning.md
 
 ## 7. Human-Only Files
 
-- Do not read or reference `README.md`, `Skills_Audit.md`, or other human-only files during task work.
+- Do not read or reference `README.md`, `docs/`, or other human-only files during task work.
 - Do not scan build output or dependency directories.

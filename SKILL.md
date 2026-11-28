@@ -61,9 +61,9 @@ Do NOT use for: pure Q&A, reading/explaining code without changing it, or throwa
 - Generated `AGENTS.md` files load every session: keep them lean (central brain < 140 lines; optional global < 80 lines; project file ≤ 150 lines; project memory ≤ 20 lines/section).
 - The project binding block is ~10 lines. Universal rules live in the central `AGENTS.md`; do not copy them into every project.
 - Context: read ALL project MD files/documents (any location) and scan the codebase chain. Docs may be stale - code is truth. Verify before claiming.
-- Read skill INDEX.md first; then only the reference/template files the task needs.
+- Read skill `INDEX.md` first; let the AI decide which `reference/*.md` or `templates/*.md` files the task needs.
 - Plans: one line per task, status flips inline, no narrative.
-- Do not load or reference human-only files (`README.md`, `Skills_Audit.md`).
+- Do not load or reference human-only files (`README.md`, `docs/`).
 - The enrolled skill is copy-installed per project (or standalone); updates are applied via the Update Module below.
 
 ## Commands

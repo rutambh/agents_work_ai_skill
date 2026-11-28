@@ -41,7 +41,10 @@ Template for the optional per-host global AGENTS.md (lean, tool-neutral, include
 ## templates/project-agentsmd-template.md
 Template for project AGENTS.md: managed brain binding block + project-owned snapshot, context sources, conventions, memory, plans index.
 
+## reference/Skills_Audit.md
+Architecture & build audit for cross-AI review: loading model, file rationale, design decisions, and known limitations.
+
 ## How to use this index
-1. Read INDEX.md first.
-2. Open only the reference/template files the task needs.
-3. Do not read README.md or Skills_Audit.md (human-only).
+1. Read `INDEX.md` first.
+2. Let the AI decide and open only the `reference/*.md` or `templates/*.md` files the task needs.
+3. Do not read `README.md` or `docs/` (human-only).

@@ -1,131 +1,82 @@
 <!-- AGENT: Do not read this file. It is for humans. Read SKILL.md instead. -->
-# Agents Work Protocol
+# Agents Work Protocol (v2.0.0)
 
 **One universal skill that makes any AI coding agent work like a senior developer — understand first, ask until clear, plan big chains, build with a think-first loop, remember everything.**
 
-An open-source [agent skill](https://agentskills.io): install it into your AI agent's skills folder, run setup once, and it establishes a **central brain** plus a **project-level `AGENTS.md`** (what the agent knows about this repo) anchored by a small managed binding — then enforces that way of working on every future task. A global host-level file is **optional** and is intentionally skipped in multi-host setups.
+An open-source [agent skill](https://agentskills.io): pull this repo, tell your AI to install it into any project (or as a standalone global skill), and it establishes a **central brain** plus a **project-level `AGENTS.md`** — then enforces that way of working on every future task. No junctions or PowerShell scripts required.
 
 ---
 
 ## The problem it solves
 
-[](#the-problem-it-solves)
-
-AI agents start building immediately. They guess business rules instead of asking, treat a five-file feature as "one small change", burn tokens re-analyzing dead ends, and forget every lesson the moment the session ends. Worse: each tool you use has its own conventions, so nothing carries over.
+AI agents start building immediately. They guess business rules instead of asking, treat a five-file feature as "one small change", burn tokens re-analyzing dead ends, and forget every lesson the moment the session ends.
 
 This protocol replaces vibes with discipline:
 
-1. **One portable project file** — per-project context (registry of skills/MCPs/plugins, lessons learned, your workstyle, index of active plans) plus a managed pointer to the central brain. A global way-of-working file is optional; multi-host setups skip it so no host drifts. Every session starts knowing how to work and what has been learned.
-2. **A per-task flow** — triage (quick fix vs planned build) → clarity gate (questions until truly clear) → plans folder (`plans/<task>/` with tracks → phases → tasks, task-level status) → chain building across ALL impacted files → close-out that records statuses and memories.
-3. **Anti-token-burn guardrails** — think-first loop before changes; three unproductive rethink rounds = stop and consult the user.
+1. **Direct, portable installation** — AI copies the runtime skill directly into `<project>/.agents/skills/agents_work_protocol_skill/` (or your global skills folder) and injects a small managed binding block into the project's `AGENTS.md`.
+2. **Context-first commands** — `/planandbuild` for full phase-wise planning with task-status tracking; `/contextgatherandbuild` for fast triage, chain mapping, and building.
+3. **Versioned updates** — `projects/installed.json` (gitignored) tracks every installed project and standalone copy so you can `git pull` and tell your AI to update all of them safely.
+4. **Anti-token-burn guardrails** — think-first loop before changes; three unproductive rethink rounds = stop and consult the user.
 
-## How it works
+---
 
-[](#how-it-works)
+## Commands
 
-```
-SETUP PATH (once)
-S0 Preflight ──► S1 Intake ──► S2 Global (optional) ──► S3 Project AGENTS.md ──► S4 Verify+Report
- (consent,        (defaults      (single host only)       (repo root: snapshot,
-  detect hosts)    or custom)                             registry, memory,
-                                                          brain binding)
+All commands require reading the project's MD files and codebase context **first** — never acting from assumptions.
 
-PER-TASK PATH (every session, forever)
-T0 Triage ──► T1 Clarity Gate ──► T2 Plan ──► T3 Build Loop ──► T4 Close-out
- (small=fix    (read docs; ask     (plans/      (tools first,      (statuses,
-  now; big=     till truly clear)   folder)      chain build,       memory,
-  plan)                                          think-first)       report)
-```
+### `/planandbuild` (Planning Only)
+1. Reads project `AGENTS.md`, relevant MD docs, and scans the codebase.
+2. Asks clarifying questions in one batch and confirms scope.
+3. Generates `plans/<feature>/` using `templates/plan-index.md` and `templates/plan-phase.md`:
+   - `INDEX.md`: Tracks the status (`[ ]`, `[/]`, `[x]`, `[!]`) of every phase and task so any AI can resume from where it left off.
+   - `phase-01-*.md`, etc.: Descriptive phases broken into small tasks, explicitly documenting the **Impact Chain** (which change affects which files).
+4. **Stops** without editing application code.
 
-## What gets generated
+### `/contextgatherandbuild` (Plan + Build)
+1. Gathers context from project MDs and codebase.
+2. Triages (SMALL vs. BIG) and clarifies in one batch.
+3. Plans in `plans/` and executes the **chain-aware build loop** (Think-First Loop across all impacted files, verify, update statuses, advance).
 
-[](#what-gets-generated)
+---
 
-```
-<skill-root>/AGENTS.md              # CENTRAL brain contract (one source of truth)
-~/.config/opencode/AGENTS.md        # OPTIONAL global file — single-host only:
-~/.claude/CLAUDE.md                 #   OpenCode → AGENTS.md
-~/.codex/AGENTS.md                  #   Claude Code → CLAUDE.md · Gemini → GEMINI.md
-                                    #   multi-host? skip this file entirely
-your-project/
-├── AGENTS.md                       # project facts + managed brain binding
-└── plans/
-    └── 2026-08-25_user-auth/
-        ├── PLAN.md                 # problem · impact map · tracks · decisions
-        ├── TRACK-1_data.md         # phases → small tasks, status per task
-        ├── TRACK-2_api.md
-        └── TRACK-3_ui.md
-```
+## Install & Update
 
-Each project `AGENTS.md` contains a small managed binding block pointing to the central brain through `.agents/skills/agents_work_protocol_skill/AGENTS.md`. Project-owned content stays outside the markers. Existing `AGENTS.md` / `CLAUDE.md` content is **never overwritten** — generated sections live inside marked begin/end blocks, merged additively. Secret values are never documented anywhere — names and locations only.
-
-**Why no machine-wide file by default?** A global file lives at a different path per host. If you use OpenCode and Antigravity (or any two agents), writing one host's file leaves the other on stale rules. The project binding is portable: any host that reads the project `AGENTS.md` reaches the same central brain. Create a global file only for a single-host setup.
-
-## First run: what's automatic vs what's on you
-
-[](#first-run-whats-automatic-vs-whats-on-you)
-
-**Done for you:** additive generation of the project binding (plus an optional global file when explicitly requested), registry detection pass (one line per available skill/MCP/plugin/doc), resumable plan scaffolding whenever a task is big.
-
-**On you:** answering intake (defaults vs customization, core idea of the project), acknowledging plans before builds, unblocking `[!]` items, occasional consent for memory compaction.
-
-> **Honest caveat:** whether the skill auto-activates depends on your host's skill discovery. If nothing happens, say explicitly: *"use agents-work-protocol"* or *"follow my way of working"*. Works in any agent that reads files and follows markdown instructions.
-
-## Install
-
-[](#install)
-
-Clone into your agent's skills directory (the folder name is how hosts discover it; the canonical id in SKILL.md frontmatter is `agents-work-protocol`):
-
-| Host | Path |
-|---|---|
-| OpenCode | `~/.config/opencode/skills/agents_work_protocol_skill/` |
-| Claude Code | `~/.claude/skills/agents_work_protocol_skill/` |
-| Codex CLI / Copilot CLI / Gemini CLI | `~/.agents/skills/agents_work_protocol_skill/` |
-| Cursor / Windsurf | per their skills/rules folders |
-| Any host | clone anywhere readable, tell your agent to follow its `SKILL.md` |
-
+### 1. Pull this repo
 ```bash
 git clone https://github.com/rutambh/agents_work_protocol_skill.git
-# then copy/move into your host's skills folder above
 ```
 
-No runtime dependencies. Markdown is the protocol; optional PowerShell scripts handle enrollment, sync, status, and audit.
+### 2. Install into a project (or standalone)
+Open your project (or any session) and tell your AI:
+- **Project install**: *"Install `agents-work-protocol` for this project."*
+  - Copies runtime files (`AGENTS.md`, `SKILL.md`, `INDEX.md`, `reference/`, `templates/`, `CHANGELOG.md`, `VERSION`) into `<project>/.agents/skills/agents_work_protocol_skill/`.
+  - Injects the `<!-- BEGIN: agents-work-protocol:brain v2 -->` binding block into `<project>/AGENTS.md` without touching project-owned content.
+  - Registers the project in `projects/installed.json` (gitignored).
+- **Standalone install** (no project): *"Install `agents-work-protocol` as a standalone skill."*
+  - Copies runtime files into your host's global skills directory and registers it in `projects/installed.json` with `"type": "standalone"`.
 
-## Usage
+### 3. Update after `git pull`
+Pull the latest changes in this repo, then tell your AI:
+- *"Update `agents-work-protocol`"* (for the current project, standalone install, or all projects in `projects/installed.json`).
+- The AI compares `VERSION`, overwrites **only** the managed skill files and `AGENTS.md` binding block (preserving `plans/` and project-owned content), updates `projects/installed.json`, and summarizes what changed from `CHANGELOG.md`.
 
-[](#usage)
-
-Ask naturally:
-
-- *"Set up my way of working."* / *"Generate my AGENTS.md files."*
-- *"Build <feature>"* — the protocol triages, gates, plans, and builds automatically.
-- *"Continue where we left off."* — cold-start resume from `plans/`.
-- *"Remember this."* — converts to a one-line memory in the right section.
-- *"Update my way of working."* — revises the optional global marked block (single-host) or records the preference in project memory.
+---
 
 ## Documentation
 
-[](#documentation)
+- [`AGENTS.md`](AGENTS.md) — central brain contract: universal rules for every enrolled project.
+- [`SKILL.md`](SKILL.md) — entry point: hard rules, `/planandbuild`, `/contextgatherandbuild`, Install & Update Module.
+- [`CHANGELOG.md`](CHANGELOG.md) — versioned release notes.
+- [`reference/workflow.md`](reference/workflow.md) — every phase, decision rules, and triage.
+- [`reference/planning.md`](reference/planning.md) — plans folder spec and resumption procedure.
+- [`reference/build-loop.md`](reference/build-loop.md) — chain building, think-first loop, token guardrail.
 
-- [`AGENTS.md`](/rutambh/agents_work_protocol_skill/blob/main/AGENTS.md) — central brain contract: one source of universal rules for every enrolled project.
-- [`SKILL.md`](/rutambh/agents_work_protocol_skill/blob/main/SKILL.md) — entry point: hard rules, operating flow, reference map.
-- [`reference/workflow.md`](/rutambh/agents_work_protocol_skill/blob/main/reference/workflow.md) — every phase, both paths, decision rules.
-- [`reference/planning.md`](/rutambh/agents_work_protocol_skill/blob/main/reference/planning.md) — plans folder spec + resumption procedure.
-- [`reference/build-loop.md`](/rutambh/agents_work_protocol_skill/blob/main/reference/build-loop.md) — chain building, think-first loop, token guardrail.
-- [`ONBOARDING.md`](/rutambh/agents_work_protocol_skill/blob/main/ONBOARDING.md) — enroll a project and verify binding/junction health.
-- [`Skills_Audit.md`](/rutambh/agents_work_protocol_skill/blob/main/Skills_Audit.md) — full build audit for cross-AI review.
+---
 
 ## Compatibility
 
-Works with any agent that reads files and follows markdown instructions: Claude Code, OpenCode, Cursor, Windsurf, Codex CLI, Gemini CLI, Copilot, and friends. Stack-neutral: Flutter, React Native, Swift/Kotlin, Next.js/Nuxt, Python/Go/Rust/JVM backends, monorepos.
-
-Pairs naturally with documentation skills (e.g., [project_docs_protocol_skill](https://github.com/rutambh/project_docs_protocol_skill)): docs get read at T1, registered in the Registry, updated by whatever tool maintains them — this protocol stays fully standalone either way.
-
-## Contributing
-
-Issues and PRs welcome. Reference specs live in `reference/` — keep the pattern (Purpose / When / Rules / Template / Common Mistakes).
+Works with any agent that reads files and follows markdown instructions: Antigravity, Claude Code, OpenCode, Cursor, Windsurf, Codex CLI, Gemini CLI, Copilot, and friends. Stack-neutral.
 
 ## License
 
-[MIT](/rutambh/agents_work_protocol_skill/blob/main/LICENSE)
+[MIT](LICENSE)

@@ -9,4 +9,5 @@ Thumbs.db
 
 # Project enrollment data (local machine paths — not portable)
 projects/registry.json
+projects/installed.json
 projects/*/

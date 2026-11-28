@@ -1,6 +1,6 @@
 ﻿---
 name: agents-work-protocol
-version: 1.2.0
+version: 2.0.0
 description: Use when starting any coding task or feature in any project — before implementation begins; when the user asks to set up their agent's way of working, generate or update a project-level AGENTS.md (optionally a per-host global AGENTS.md), plan a large multi-file implementation, resume interrupted work from a plans folder, or capture lessons and user preferences after finishing work; and whenever AGENTS.md references this protocol.
 ---
 
@@ -64,7 +64,47 @@ Do NOT use for: pure Q&A, reading/explaining code without changing it, or throwa
 - Read skill INDEX.md first; then only the reference/template files the task needs.
 - Plans: one line per task, status flips inline, no narrative.
 - Do not load or reference human-only files (`README.md`, `Skills_Audit.md`).
-- The enrolled skill is a single source: prefer symlink; copy mode needs `sync.ps1`.
+- The enrolled skill is copy-installed per project (or standalone); updates are applied via the Update Module below.
+
+## Commands
+
+All commands below require reading the project's MD files and codebase context **first** — never act from assumptions.
+
+### `/planandbuild` (Planning Only)
+1. **Read Context**: Read the project's `AGENTS.md`, relevant MD docs, and scan the codebase.
+2. **Design & Clarify**: Ask any clarifying questions in one batch and confirm scope.
+3. **Generate Phase-Wise MDs**: Create `plans/<feature>/` using `templates/plan-index.md` and `templates/plan-phase.md`:
+   - **Index file (`plans/<feature>/INDEX.md`)**: Tracks the status (`[ ]`, `[/]`, `[x]`, `[!]`) of every phase and task so any AI can resume from where it left off.
+   - **Phase MDs (`plans/<feature>/phase-01-*.md`, etc.)**: Descriptive, broken into small actionable tasks, and explicitly documenting the **Impact Chain** (which change affects which files: data/models, API/logic, state, UI, tests, configs, docs).
+4. **Stop**: Do **not** edit application code. Present the plan and wait for the user to trigger building.
+
+### `/contextgatherandbuild` (Plan + Build)
+1. **Gather Context**: Read project MDs and scan the impacted codebase chain.
+2. **Triage (T0)**: Classify as SMALL or BIG (`reference/workflow.md`).
+3. **Clarify & Propose (T1)**: Ask all questions in one batch, propose the solution, and wait for explicit approval.
+4. **Plan (T2)**: Create/update the `plans/` entry.
+5. **Chain-Aware Build Loop (T3)**: Build one phase at a time across all impacted files using the Think-First Loop, verify, update statuses, and advance.
+
+## Install & Update Module
+
+### Direct Project Install (No Junctions)
+When the user asks to install this skill into a project:
+1. Copy runtime files (`AGENTS.md`, `SKILL.md`, `INDEX.md`, `reference/`, `templates/`, `CHANGELOG.md`, `VERSION`) into `<project>/.agents/skills/agents_work_protocol_skill/`. (Do not copy `scripts/`, `projects/`, or `README.md`.)
+2. Inject or refresh the `<!-- BEGIN: agents-work-protocol:brain v2 -->` … `<!-- END: agents-work-protocol:brain v2 -->` binding block in `<project>/AGENTS.md` (create a minimal `AGENTS.md` if missing; never overwrite project-owned content).
+3. Add `.agents/skills/` to `<project>/.gitignore` if it is a git repo.
+4. Record `{ "path": "<project>", "type": "project", "version": "<VERSION>", "updatedAt": "<ISO-date>" }` in `projects/installed.json` (gitignored in this repo; create it if missing).
+
+### Standalone Skill Install (No Project)
+When the user asks to install this skill without a target project:
+1. Copy the same runtime files into the host's global skills directory (e.g., `~/.agents/skills/agents_work_protocol_skill/`).
+2. Record `{ "path": "<global-skill-dir>", "type": "standalone", "version": "<VERSION>", "updatedAt": "<ISO-date>" }` in `projects/installed.json`.
+
+### Update Module
+When the user pulls updates and asks to update this skill (for the current project, standalone install, or all entries in `projects/installed.json`):
+1. Compare the target's `VERSION` against this repo's `VERSION`.
+2. Overwrite **only** the managed skill folder (`.agents/skills/agents_work_protocol_skill/` or standalone dir) and refresh the `<!-- BEGIN: agents-work-protocol:brain v2 -->` block in `AGENTS.md`. Never touch `plans/` or project-owned `AGENTS.md` content.
+3. Update `version` and `updatedAt` in `projects/installed.json`.
+4. Print a summary of what changed from `CHANGELOG.md` between the old and new versions.
 
 
 

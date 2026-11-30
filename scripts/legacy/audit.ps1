@@ -21,7 +21,7 @@
 
 .EXAMPLE
     .\audit.ps1
-    .\audit.ps1 -ProjectId "Tithi_App"
+    .\audit.ps1 -ProjectId "myapp"
     .\audit.ps1 -Strict
 #>
 

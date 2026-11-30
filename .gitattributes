@@ -1,0 +1,2 @@
+# Keep text files LF on every platform so MANIFEST.sha256 stays stable.
+* text=auto eol=lf

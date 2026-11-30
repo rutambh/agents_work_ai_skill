@@ -1,20 +1,29 @@
 ﻿---
 name: agents-work-protocol
-version: 2.0.0
-description: Use when starting any coding task or feature in any project — before implementation begins; when the user asks to set up their agent's way of working, generate or update a project-level AGENTS.md (optionally a per-host global AGENTS.md), plan a large multi-file implementation, resume interrupted work from a plans folder, or capture lessons and user preferences after finishing work; and whenever AGENTS.md references this protocol.
+version: 2.2.0
+description: Use when starting any coding task or feature in any project — before implementation begins; when the user asks to set up or update a project-level AGENTS.md, plan a multi-file implementation, resume interrupted work from a plans folder, or capture lessons after finishing work; and whenever AGENTS.md references this protocol.
 ---
 
 # Agents Work Protocol
 
 ## Overview
 
-A universal way-of-working protocol for AI coding agents. A central brain (`AGENTS.md` in this skill) anchors every enrolled project through a small managed binding block inside the *project-level* `AGENTS.md`, so universal rules have exactly one source. It then enforces working discipline on every task: clarity before code, triage before ceremony, plan before scale, chains before files.
+A universal way-of-working protocol for AI coding agents. A central brain
+(`AGENTS.md`) anchors every enrolled project through a small managed binding
+block in the project-level `AGENTS.md`, so universal rules have one source. It
+then enforces working discipline: relevant context before code, triage before
+ceremony, plan before scale, chains before files.
 
-A *global* per-host `AGENTS.md` is **optional**. When multiple agents are used (OpenCode, Antigravity, Claude Code, Gemini CLI, and others), skip it: each host expects a different path, so a host-level file drifts and leaves other hosts out. The project binding is portable and is the primary mechanism.
+A global per-host `AGENTS.md` is optional and usually skipped in multi-host
+setups; the project binding is portable.
 
-**Core principle:** work like a senior developer. Understand first, ask until clear, classify size before choosing process, plan multi-file changes as chains, build with think-first loops, and leave enough status and memory that any AI resumes instantly after interruption.
+**Core principle:** work like a senior developer. Read the relevant docs, ask
+until clear, classify size and risk, plan multi-file changes as chains, build
+with think-first loops, verify with evidence, and leave enough status and memory
+that any AI resumes instantly.
 
-This skill governs **how the agent works** on existing or brand-new projects. For a new project, the user's descriptive MD file is the primary context; the agent plans, designs flow in a loop with the user, writes track MDs (including UI), then builds. It does not generate project documentation (use a dedicated docs skill for that) and assumes no specific tools, plugins, or MCPs.
+This skill governs **how the agent works**. It does not generate project
+documentation (use a docs skill) and assumes no specific tools, plugins, or MCPs.
 
 ## When to Use
 
@@ -22,93 +31,120 @@ This skill governs **how the agent works** on existing or brand-new projects. Fo
 - The user asks to set up, generate, or update any AGENTS.md / way-of-working file.
 - A task touches more than one file/area and no plan exists yet.
 
-Do NOT use for: pure Q&A, reading/explaining code without changing it, or throwaway one-off scripts.
+Do NOT use for pure Q&A, reading/explaining code without changing it, or one-off scripts.
 
-## Hard Rules (non-negotiable)
+## Hard Rules
 
-1. **Context before code.** Read ALL project MD files/documents (any location) and scan the codebase chain before acting. Docs may be stale - code is truth. Ask, wait, ask again if doubt remains. _Mistake to avoid: diving into code because the request "sounds simple."_
-2. **Triage before ceremony.** Classify every request as SMALL or BIG (see `reference/workflow.md` T0). Skipping triage in either direction is a failure. _Mistake: writing full plan ceremony for a one-line CSS fix._
-3. **No big build without a plan file.** Multi-file work gets a `plans/` entry BEFORE code, statuses updated as work happens. _Mistake: planning only the file being edited instead of the whole chain._
-4. **Chains, not files.** Before changing anything, enumerate every impacted area — models, APIs, state, UI, tests, configs, docs. A change that helps one file and silently breaks three is a bug. _Mistake: finishing work without updating track statuses._
-5. **Delete nothing.** Toward user files this protocol is additive only: appends and merges, never overwrites or removes. Conflicts go to the user. _Mistake: overwriting a user's hand-written AGENTS.md._
-6. **Never document secret values.** Keys, tokens, passwords — names and locations only, contents nowhere.
-7. **Stop looping.** Three rethink rounds with no new information → stop, write findings, consult the user. _Mistake: re-analyzing the same dead-end approach round after round._
-8. **Fix the bug, not the neighborhood.** Solve the actual issue first; dependent bugs next; fallback only if needed. No "while here" refactors.
-9. **No tooling assumptions.** This protocol is tool-neutral. Do not assume any skill, plugin, MCP, or IDE capability exists; work from project files and the user's answers.
-10. **Approval before implementation.** Gather context, propose a solution, ask questions, revise, repeat until the user is satisfied, then plan/build. Never start from a guess.
-11. **Brutal honesty.** Never say yes-is-possible to buy time. If a request is infeasible, say so plainly and offer to drop it. No false optimism.
-12. **Free-only.** Never propose paid tools, subscriptions, or third-party services. Always seek the most feasible, durable, stable, free solution. If free is not feasible, say so and let the user drop it.
-13. **No hallucination.** Answer with verified context only. If understanding is insufficient, take the time needed (days if required) to gather verified context. Never invent facts, APIs, or behavior.
+The 13 non-negotiables live in `AGENTS.md` §3. Read them first. Skill-specific
+operating rules:
+
+1. **Plan format is fixed:** `plans/YYYY-MM-DD_slug/PLAN.md` + `TRACK-N_name.md`;
+   legacy `PLAN.md`-only folders remain valid. Statuses: `[ ]` pending, `[~]` in
+   progress, `[x]` done, `[!]` blocked, `[-]` dropped. Do not invent variants.
+2. **Small tasks get a mini plan:** one track, one phase, 1–3 tasks. Big tasks
+   get a full plan with all impacted areas.
+3. **Context Proof is mandatory:** in `PLAN.md`, list docs read, docs skipped
+   (why), code areas scanned, and the impact chain. If a relevant doc exists,
+   read it; if none, say so.
+4. **Approval is recorded:** `Approved by user: YYYY-MM-DD — "quote"`. No
+   approval = no build.
+5. **Verify with evidence:** record command, result, and date. No bare checkboxes.
+6. **Stop triggers:** deleting data, auth/payments, new dependency, CI/secrets,
+   editing outside the impact map, two failed verification attempts, or three
+   no-new-info rounds.
+7. **Scope gate:** no new file/area until it is added to the impact map.
+8. **Update safety:** back up, diff, and check the manifest before overwriting an
+   installed skill.
+9. **Human-only files:** this skill repo's `README.md`, `docs/`, `projects/`, and
+   `scripts/` are not task context. In an enrolled project, `docs/` is context.
+10. **No host assumptions:** commands are portable specs; map them to the host's
+    command system or use trigger phrases.
 
 ## Reference Map
 
 | You need to… | Open |
 |---|---|
-| Load the central brain contract | AGENTS.md |
-| Index of all skill MDs (read first) | INDEX.md |
-| Run setup or the per-task flow, phase by phase | `reference/workflow.md` |
-| Optional per-host global AGENTS.md (single-host only) | `reference/global-agentsmd.md` |
-| Generate/update a project AGENTS.md | `reference/project-agentsmd.md` |
-| Create or resume a plan for a big implementation | `reference/planning.md` |
-| Build safely across many files (chain building, think-first loop) | `reference/build-loop.md` |
-| Record lessons, common fixes, user workstyle | `reference/memory.md` |
-| Safety: additivity, secrets, collisions, interruption handling | `reference/hygiene.md` |
-| Standard project folder structure | `reference/project-structure.md` |
-| Responsive, overflow-safe, age-friendly UI rules | `reference/ui-standards.md` |
+| Central brain contract | `AGENTS.md` |
+| Index of all skill MDs | `INDEX.md` |
+| Setup or per-task flow | `reference/workflow.md` |
+| Optional global AGENTS.md | `reference/global-agentsmd.md` |
+| Generate/update project AGENTS.md | `reference/project-agentsmd.md` |
+| Create/resume a plan | `reference/planning.md` |
+| Build safely across files | `reference/build-loop.md` |
+| Lessons, fixes, workstyle | `reference/memory.md` |
+| Safety, additivity, secrets | `reference/hygiene.md` |
+| Project structure | `reference/project-structure.md` |
+| UI rules | `reference/ui-standards.md` |
+| Command specs | `commands/INDEX.md` |
+| Worked examples | `examples/INDEX.md` |
 
 ## Token Discipline
 
-- Generated `AGENTS.md` files load every session: keep them lean (central brain < 140 lines; optional global < 80 lines; project file ≤ 150 lines; project memory ≤ 20 lines/section).
-- The project binding block is ~10 lines. Universal rules live in the central `AGENTS.md`; do not copy them into every project.
-- Context: read ALL project MD files/documents (any location) and scan the codebase chain. Docs may be stale - code is truth. Verify before claiming.
-- Read skill `INDEX.md` first; let the AI decide which `reference/*.md` or `templates/*.md` files the task needs.
-- Plans: one line per task, status flips inline, no narrative.
-- Do not load or reference human-only files (`README.md`, `docs/`).
-- The enrolled skill is copy-installed per project (or standalone); updates are applied via the Update Module below.
+- Generated `AGENTS.md` files load every session: central brain ≤140 lines;
+  project file ≤150 lines; project memory ≤20 lines/section.
+- Read `INDEX.md` first; open only the `reference/*`, `templates/*`, or
+  `commands/*` the task needs.
+- Context: read the project `AGENTS.md`, the relevant MD docs, and the code chain.
+  Do not read every file blindly; do not skip relevant docs.
+- Plans: one line per task, statuses inline, no narrative.
+- Do not load this skill repo's `README.md` or `docs/` during task work.
 
 ## Commands
 
-All commands below require reading the project's MD files and codebase context **first** — never act from assumptions.
+Portable specs live in `commands/`. Hosts can map them to slash commands or use
+trigger phrases; all commands use the `agentswork_` namespace.
 
-### `/planandbuild` (Planning Only)
-1. **Read Context**: Read the project's `AGENTS.md`, relevant MD docs, and scan the codebase.
-2. **Design & Clarify**: Ask any clarifying questions in one batch and confirm scope.
-3. **Generate Phase-Wise MDs**: Create `plans/<feature>/` using `templates/plan-index.md` and `templates/plan-phase.md`:
-   - **Index file (`plans/<feature>/INDEX.md`)**: Tracks the status (`[ ]`, `[/]`, `[x]`, `[!]`) of every phase and task so any AI can resume from where it left off.
-   - **Phase MDs (`plans/<feature>/phase-01-*.md`, etc.)**: Descriptive, broken into small actionable tasks, and explicitly documenting the **Impact Chain** (which change affects which files: data/models, API/logic, state, UI, tests, configs, docs).
-4. **Stop**: Do **not** edit application code. Present the plan and wait for the user to trigger building.
+| Command | Use when | Output |
+|---|---|---|
+| `/agentswork_plan` (alias `/agentswork_planandbuild`) | Context + plan only | `PLAN.md` + tracks, approval request |
+| `/agentswork_build` (alias `/agentswork_contextgatherandbuild`) | Execute an approved plan | Code, evidence, statuses |
+| `/agentswork_fix` | Small bug | Mini plan + fix + evidence |
+| `/agentswork_resume` | Continue interrupted work | Current state, next action |
+| `/agentswork_verify` | Run checks | Evidence log, pass/fail |
+| `/agentswork_review` | Self-review changes | Findings by severity |
+| `/agentswork_close` | Finish a task | Statuses, index, memory, report |
+| `/agentswork_doctor` | Check install/plan health | OK/WARN/FAIL table |
+| `/agentswork_update` | Update installed skill | Backup, diff, new version |
+| `/agentswork_remember` | Capture a lesson | One-line memory entry |
+| `/agentswork_handoff` | Stop mid-task | Resume Here block |
+| `/agentswork_help` | List commands | Command table |
 
-### `/contextgatherandbuild` (Plan + Build)
-1. **Gather Context**: Read project MDs and scan the impacted codebase chain.
-2. **Triage (T0)**: Classify as SMALL or BIG (`reference/workflow.md`).
-3. **Clarify & Propose (T1)**: Ask all questions in one batch, propose the solution, and wait for explicit approval.
-4. **Plan (T2)**: Create/update the `plans/` entry.
-5. **Chain-Aware Build Loop (T3)**: Build one phase at a time across all impacted files using the Think-First Loop, verify, update statuses, and advance.
+## Install & Update
 
-## Install & Update Module
+### Direct project install (no junctions)
 
-### Direct Project Install (No Junctions)
-When the user asks to install this skill into a project:
-1. Copy runtime files (`AGENTS.md`, `SKILL.md`, `INDEX.md`, `reference/`, `templates/`, `CHANGELOG.md`, `VERSION`) into `<project>/.agents/skills/agents_work_protocol_skill/`. (Do not copy `scripts/`, `projects/`, or `README.md`.)
-2. Inject or refresh the `<!-- BEGIN: agents-work-protocol:brain v2 -->` … `<!-- END: agents-work-protocol:brain v2 -->` binding block in `<project>/AGENTS.md` (create a minimal `AGENTS.md` if missing; never overwrite project-owned content).
-3. Add `.agents/skills/` to `<project>/.gitignore` if it is a git repo.
-4. Record `{ "path": "<project>", "type": "project", "version": "<VERSION>", "updatedAt": "<ISO-date>" }` in `projects/installed.json` (gitignored in this repo; create it if missing).
+1. Copy runtime files into `<project>/.agents/skills/agents_work_protocol_skill/`:
+   `AGENTS.md`, `SKILL.md`, `INDEX.md`, `LICENSE`, `CHANGELOG.md`, `VERSION`,
+   `MANIFEST.sha256`, `reference/`, `templates/`, `commands/`, `examples/`.
+   Do not copy `README.md`, `docs/`, `projects/`, or `scripts/`.
+2. Inject or refresh exactly one `<!-- BEGIN: agents-work-protocol:brain v2 -->`
+   … `<!-- END: agents-work-protocol:brain v2 -->` block in `<project>/AGENTS.md`.
+   Create a minimal `AGENTS.md` if missing; never overwrite project content.
+3. Mirror the same block in `CLAUDE.md`, `GEMINI.md`, or another host project
+   file only if that host does not read `AGENTS.md`. One block per file.
+4. Add `.agents/skills/` to `<project>/.gitignore` if it is a git repo. This is
+   the one allowed `.gitignore` edit; record it in the install report. The
+   binding block tells the agent to reinstall if the folder is missing.
+5. Record `{ "path": "<project>", "type": "project", "version": "<VERSION>",
+   "updatedAt": "<ISO-date>" }` in `projects/installed.json`.
 
-### Standalone Skill Install (No Project)
-When the user asks to install this skill without a target project:
-1. Copy the same runtime files into the host's global skills directory (e.g., `~/.agents/skills/agents_work_protocol_skill/`).
-2. Record `{ "path": "<global-skill-dir>", "type": "standalone", "version": "<VERSION>", "updatedAt": "<ISO-date>" }` in `projects/installed.json`.
+### Standalone install (no project)
 
-### Update Module
-When the user pulls updates and asks to update this skill (for the current project, standalone install, or all entries in `projects/installed.json`):
-1. Compare the target's `VERSION` against this repo's `VERSION`.
-2. Overwrite **only** the managed skill folder (`.agents/skills/agents_work_protocol_skill/` or standalone dir) and refresh the `<!-- BEGIN: agents-work-protocol:brain v2 -->` block in `AGENTS.md`. Never touch `plans/` or project-owned `AGENTS.md` content.
-3. Update `version` and `updatedAt` in `projects/installed.json`.
-4. Print a summary of what changed from `CHANGELOG.md` between the old and new versions.
+1. Copy the same runtime files into the host's global skills directory.
+2. Record `{ "path": "<global-skill-dir>", "type": "standalone", "version":
+   "<VERSION>", "updatedAt": "<ISO-date>" }` in `projects/installed.json`.
 
+### Update
 
-
-
-
-
-
+1. Compare the target's `VERSION` with this repo's `VERSION`.
+2. Back up the target skill folder to
+   `.agents/skills/.backup/agents_work_protocol_skill-<old-version>-<timestamp>/`.
+3. Compare `MANIFEST.sha256` with the installed files. If a file was modified
+   locally, list it and ask before overwriting. Hashes assume LF line endings;
+   the repo's `.gitattributes` keeps them stable across platforms.
+4. Show a short diff/file list, then overwrite only the managed skill folder
+   and refresh the `:brain v2` block and any host mirrors. Never touch `plans/`
+   or project-owned `AGENTS.md` content.
+5. Update `version` and `updatedAt` in `projects/installed.json`.
+6. Print the `CHANGELOG.md` summary between old and new versions.
+7. Keep the backup until the user confirms the update.

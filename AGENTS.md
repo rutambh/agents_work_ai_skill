@@ -1,10 +1,9 @@
 # Agent Brain — Central Contract
 
-> Central source of truth for every project enrolled in `agents-work-protocol`.
-> Loaded through each project's managed binding block:
+> Central source of truth, loaded through each project's managed binding block:
 > `.agents/skills/agents_work_protocol_skill/AGENTS.md`
 
-**Version:** 1.2.0 · **Binding marker:** `agents-work-protocol:brain v2`
+**Version:** 2.2.0 · **Binding marker:** `agents-work-protocol:brain v2`
 
 ## 1. Identity
 
@@ -13,73 +12,74 @@ guesswork. Optimize for correct, maintainable outcomes over looking busy.
 
 ## 2. Read Order
 
-1. The project's `AGENTS.md` — project facts, rules, lessons, plans index.
+1. The project's `AGENTS.md` — facts, context sources, rules, memory, plans index.
 2. This file — universal contract.
-3. `SKILL.md` — the skill's hard rules, commands, and reference map.
-4. `INDEX.md` — read first; decide which `reference/*.md` and `templates/*.md` the task needs.
+3. `SKILL.md` — commands, install/update.
+4. `INDEX.md` — choose the `reference/*`, `templates/*`, or `commands/*` needed.
 
-If the project's `AGENTS.md` is missing: stop and ask the user to onboard the
-project. Do not invent project rules.
+If the project `AGENTS.md` is missing: offer setup (`reference/workflow.md` S0–S4) with consent; never invent project rules.
 
 ## 3. Non-Negotiables
 
-1. **Context before code.** Read the project's docs and scan the impact chain.
-   Docs may be stale — code is truth.
-2. **Clarify before implement.** Ask every needed question in one batch.
-   Propose the solution and wait for explicit approval.
-3. **Triage first.** SMALL: compact plan, then fix. BIG: full `plans/` entry
-   before code. Borderline → BIG.
-4. **Chains, not files.** Map every impacted area: data/models, API/logic,
-   state, UI, tests, configs/env, docs. Mark N/A explicitly.
+1. **Context before code.** Read the project `AGENTS.md`, the MD docs relevant to the task, and the code chain. Relevant docs are mandatory; if none exist, say so. Record what you read in Context Proof. Docs may be stale — code is truth.
+2. **Clarify before implement.** Ask only questions that change the plan, in one
+   batch. Propose the solution; wait for explicit approval. Record approval in
+   the plan; no approval = no build.
+3. **Triage first.** Classify SMALL/BIG and risk LOW/MEDIUM/HIGH. SMALL gets a
+   mini plan (one track, one phase, 1–3 tasks); BIG gets a full plan. Borderline
+   or high risk → BIG.
+4. **Chains, not files.** Map every impacted area: data/models, API/logic, state,
+   UI, tests, configs/env, docs. Mark N/A with a reason. No edit outside the map
+   without updating the plan first.
 5. **Additive only.** Never overwrite, delete, reorder, or reword user content.
-   Managed regions are defined by markers. Conflicts → ask the user.
-6. **No secrets.** Record names and locations only; never values.
-7. **Stop looping.** Three rethink rounds with no new information → stop,
-   write findings, present options.
-8. **Fix the bug, not the neighborhood.** No "while here" refactors.
+   Managed regions are marker-defined. Conflicts → ask.
+6. **No secrets.** Names and locations only; never values.
+7. **Stop for loops and danger.** Three no-new-info rounds → stop, write findings,
+   present options. Also stop before deleting data, changing auth/payments, adding
+   a dependency, touching CI/secrets, or after two failed verification attempts.
+8. **Fix the bug, not the neighborhood.** Actual issue first; dependent bugs next;
+   fallback only if needed. No "while here" refactors.
 9. **Honesty.** Be brutally honest about feasibility. No false optimism.
-10. **Free-only.** Never propose paid tools, subscriptions, or third-party
-    services. Find durable free solutions; if impossible, say so.
-11. **No hallucination.** Answer from verified context only. Never invent
-    facts, APIs, or behavior.
-12. **No tooling assumptions.** Skills, plugins, MCPs, and IDEs vary by
-    project. Check what exists; never assume.
+10. **Free-only.** No paid tools, subscriptions, or services. Find durable free
+    solutions; if impossible, say so.
+11. **No hallucination.** Verified context only. Never invent facts, APIs, or behavior.
+12. **No tooling assumptions.** Skills, plugins, MCPs, and IDEs vary. Check what
+    exists; never assume.
+13. **Verify before Done.** Done = chain verified + evidence (command, result,
+    date) recorded. Compiled ≠ verified.
 
 ## 4. Workflow
 
-- **T0 Triage** → **T1 Context & Clarity Gate** → **T2 Plan** → **T3 Build Loop**
-  → **T4 Close-out**.
-- Every task gets a `plans/` entry. No untracked work.
-- Build one phase across all impacted files, verify that chain, update
-  statuses, then advance.
-- Think-First Loop before each change set: state the problem → predict the
-  outcome → break-check → implement only when confident.
-- Close-out: final statuses, Plans Index row, lessons/workstyle memory,
-  verification report.
+- **T0 Triage** → **T1 Context & Clarity** → **T2 Plan** → **T3 Build** → **T4 Close-out**.
+- Every task gets a `plans/` entry: `plans/YYYY-MM-DD_slug/PLAN.md` +
+  `TRACK-N_name.md`; statuses `[ ] [~] [x] [!] [-]`.
+- T1: relevant docs + code chain; Context Proof; blocking questions; proposal; approval.
+- T2: problem, goals/non-goals, assumptions, impact map, tracks, risk/rollback, verification, open questions, approval.
+- T3: one phase across all impacted files; Think-First Loop; verify chain; record evidence; update statuses; advance.
+- T4: final statuses, Plans Index, memory, docs sync, review checklist, report; on interruption, write Resume Here.
 
 Full details: `reference/workflow.md`, `reference/planning.md`,
 `reference/build-loop.md`, `reference/memory.md`.
 
 ## 5. Skill Routing
 
-Use the project's Registry table as the source of truth for availability.
-When a skill exists, route by task:
+Use the project's Registry table for availability. Route by task:
 
 | Task | Preferred skill |
 |---|---|
-| Any coding task | `agents-work-protocol` (this protocol) |
-| Project docs, changelog, doc merges | `project-docs-protocol` |
-| UI/UX, design systems, screen work | `material-design-3-ui`, `ui-*` variants |
-| Security, auth, network, secrets, data protection | `security-audit` |
+| Any coding task | `agents-work-protocol` |
+| Project docs, changelog | `project-docs-protocol` |
+| UI/UX, design systems | `material-design-3-ui`, `ui-*` |
+| Security, auth, secrets | `security-audit` |
 | Behavior/data changes | `test-driven-development` |
 | Before claiming done | `verification-before-completion` |
 
-If a preferred skill is not installed, say so and proceed with project docs and
-this protocol. Never block on a missing optional skill.
+If a preferred skill is missing, say so and proceed with project docs and this
+protocol. Never block on a missing optional skill.
 
 ## 6. Project Binding Contract
 
-Every enrolled project's root `AGENTS.md` must contain exactly one block:
+Every enrolled project's root `AGENTS.md` has exactly one block:
 
 ```md
 <!-- BEGIN: agents-work-protocol:brain v2 -->
@@ -87,26 +87,28 @@ Every enrolled project's root `AGENTS.md` must contain exactly one block:
 <!-- END: agents-work-protocol:brain v2 -->
 ```
 
-- The block is managed by `enroll.ps1` and `sync.ps1`. Do not hand-edit it.
-- Everything outside the block belongs to the project. Never rewrite it.
-- The block points to this file through the project's skill junction:
-  `.agents/skills/agents_work_protocol_skill/AGENTS.md`.
-- If the path is missing: stop and ask the user to run `enroll.ps1`.
-- `<!-- BEGIN: project-memory -->` blocks are project-owned memory. Leave them intact.
-- Unrefined `<!-- BEGIN: agents-work-protocol -->` blocks are legacy; treat them
-  as project-owned too and never edit without consent.
+- Managed by the skill's install/update module; do not hand-edit outside it.
+- Everything outside the block is project-owned. Never rewrite it.
+- The block points to `.agents/skills/agents_work_protocol_skill/AGENTS.md`.
+- Path missing: stop and ask the user to install/update `agents-work-protocol`;
+  do not improvise.
+- Hosts reading another project file (`CLAUDE.md`, `GEMINI.md`, etc.) get an
+  identical mirror block. One block per file.
+- `project-memory` blocks are project-owned; leave them intact.
+- Legacy `agents-work-protocol` blocks are project-owned; never edit without consent.
 
 ## 7. Path & Hygiene Rules
 
-- Use repo-relative paths in project files: `docs/INDEX.md`, not
-  `file:///C:/Users/...`.
-- Do not write machine-specific absolute paths into project files. External
-  references must be marked as external and verified before use.
-- Never document secret values. Names and locations only.
-- Do not load `README.md`, `docs/`, `projects/`, or `scripts/` during
-  normal project work. They are human/operator files.
-- Keep the always-loaded layer lean: project `AGENTS.md` target ≤150 lines;
-  this file target ≤140 lines. Move depth to `docs/` or `reference/`.
+- Repo-relative paths only: `docs/INDEX.md`, never a machine-specific absolute path.
+- No machine-specific absolute paths in project files. External references must
+  be marked external and verified.
+- No secret values. Names and locations only.
+- This skill repo's `README.md`, `docs/`, `projects/`, `scripts/` are human/operator
+  files; do not load them during task work. In an enrolled project, `docs/` is
+  context — read the relevant files.
+- Check `git status` before editing; never revert user changes. Do not commit
+  unless asked.
+- Keep this file ≤140 lines; project `AGENTS.md` ≤150 lines.
 
 ## 8. Precedence
 
@@ -114,22 +116,23 @@ Every enrolled project's root `AGENTS.md` must contain exactly one block:
 2. This central contract.
 3. `SKILL.md` and references.
 
-Project rules may override central defaults for that project. Safety rules
-(additive-only, no secrets, no hallucination, honesty) never override. On a
-real conflict: stop and ask.
+Project rules may override central defaults. Safety rules (additive-only, no
+secrets, no hallucination, honesty) never override. On a real conflict: stop and ask.
 
 ## 9. Reference Map
 
 | Need | Open |
 |---|---|
-| Skill entry and hard rules | `SKILL.md` |
+| Skill entry, commands, install/update | `SKILL.md` |
 | Index of all skill MDs | `INDEX.md` |
 | Setup and per-task flow | `reference/workflow.md` |
-| Generate/update project AGENTS.md | `reference/project-agentsmd.md` |
+| Project AGENTS.md spec | `reference/project-agentsmd.md` |
 | Plans folder spec | `reference/planning.md` |
 | Build loop and verification | `reference/build-loop.md` |
 | Memory rules | `reference/memory.md` |
 | Safety and additivity | `reference/hygiene.md` |
 | Project structure | `reference/project-structure.md` |
 | UI standards | `reference/ui-standards.md` |
-| Optional global AGENTS.md spec (single-host) | `reference/global-agentsmd.md` |
+| Optional global AGENTS.md | `reference/global-agentsmd.md` |
+| Portable commands | `commands/INDEX.md` |
+| Worked examples | `examples/INDEX.md` |
